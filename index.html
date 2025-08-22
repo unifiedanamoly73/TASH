@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>开形社 - Reexamining Reality</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@900&family=Exo+2:wght@300;400;700;900&family=Roboto+Mono:wght@300&display=swap" rel="stylesheet">
+    <style>
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #00aaff; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00cfff; }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #000;
+            color: #e0e0e0;
+            font-family: 'Exo 2', sans-serif;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor */
+        }
+
+        body.default-cursor {
+            cursor: default;
+        }
+
+        /* Fixed container for all background elements */
+        .hero-canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+        }
+
+        .hero-canvas-container canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        #equation-field {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            mask-image: radial-gradient(circle at 50% 50%, black 5%, transparent 20%);
+            -webkit-mask-image: radial-gradient(circle at 50% 50%, black 5%, transparent 20%);
+            transition: opacity 0.5s ease-out;
+        }
+
+        .equation-particle {
+            position: absolute;
+            font-family: 'Roboto Mono', monospace;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 16px;
+            white-space: nowrap;
+            animation: drift 80s linear infinite alternate;
+        }
+        
+        @keyframes drift {
+            from { transform: translateX(-30px) translateY(15px); }
+            to { transform: translateX(30px) translateY(-15px); }
+        }
+
+        #gravity-well {
+            position: fixed;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 165, 0, 0.2) 0%, transparent 70%);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            transition: transform 0.1s ease-out, opacity 0.5s ease-out;
+            z-index: 100;
+        }
+        
+        .lensing-hidden {
+            opacity: 0 !important;
+        }
+
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 10;
+        }
+
+        .emblem-container {
+            text-align: center;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .main-emblem {
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 900;
+            font-size: clamp(2.5rem, 12vw, 8rem);
+            color: #fff;
+            letter-spacing: 1rem;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ffc300, 0 0 40px #ff8c00, 0 0 80px #ff5733;
+            animation: pulse-emblem 3s infinite alternate;
+        }
+
+        @keyframes pulse-emblem {
+            from { filter: brightness(1.2); }
+            to { filter: brightness(1.8); }
+        }
+        
+        .main-content-wrapper {
+            padding-top: 100vh;
+            position: relative;
+            z-index: 5;
+        }
+
+        .content-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 100px 24px;
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .name-box {
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+            font-weight: 700;
+            letter-spacing: 0.2rem;
+            color: rgba(255, 255, 255, 0.7);
+            padding: 1.5rem 3rem;
+            border: 2px solid rgba(0, 170, 255, 0.5);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            background: transparent;
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            text-decoration: none;
+            box-shadow: 0 0 10px rgba(0, 170, 255, 0.3);
+            animation: pulse-glow-blue 4s infinite alternate;
+        }
+
+        @keyframes pulse-glow-blue {
+            from {
+                box-shadow: 0 0 10px rgba(0, 170, 255, 0.3);
+                border-color: rgba(0, 170, 255, 0.5);
+            }
+            to {
+                box-shadow: 0 0 20px rgba(0, 170, 255, 0.6);
+                border-color: rgba(0, 207, 255, 0.8);
+            }
+        }
+
+        .name-box:hover {
+            animation: none;
+            color: #fff;
+            border-color: #00cfff;
+            box-shadow: 0 0 35px rgba(0, 207, 255, 0.8), 0 0 60px rgba(0, 207, 255, 0.6);
+            transform: translateY(-12px) scale(1.1);
+        }
+
+        .name-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 207, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .name-box:hover::before {
+            left: 100%;
+        }
+
+        .gemini-button {
+            margin-top: 2rem;
+            padding: 0.75rem 1.5rem;
+            background-color: rgba(255, 195, 0, 0.1);
+            border: 1px solid #ffc300;
+            color: #ffc300;
+            border-radius: 8px;
+            font-family: 'Roboto Mono', monospace;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .gemini-button:hover {
+            background-color: rgba(255, 195, 0, 0.3);
+            box-shadow: 0 0 15px rgba(255, 195, 0, 0.5);
+        }
+        .gemini-button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+        #gemini-output {
+            margin-top: 2rem;
+            max-width: 4xl;
+            color: #fde68a; /* A golden color for generated text */
+            font-style: italic;
+            min-height: 5rem; /* Reserve space to prevent layout shift */
+        }
+
+    </style>
+</head>
+<body class="bg-black">
+
+    <div class="hero-canvas-container">
+        <canvas id="warp-canvas-slow"></canvas>
+        <canvas id="warp-canvas-medium"></canvas>
+        <div id="equation-field"></div>
+    </div>
+    
+    <div id="gravity-well"></div>
+
+    <header class="hero-section">
+        <div class="emblem-container" id="emblem-container">
+            <h1 class="main-emblem">开形社</h1>
+            <p class="mt-8 text-lg md:text-2xl font-light tracking-widest uppercase text-gray-300">Reexamining the Reality</p>
+        </div>
+    </header>
+
+    <main class="main-content-wrapper">
+        <section class="content-section bg-black bg-opacity-50">
+            <div class="text-center max-w-4xl reveal">
+                <h2 class="text-4xl md:text-6xl font-black uppercase tracking-wider">The Unbound Renaissance</h2>
+                <p class="mt-8 text-lg md:text-xl text-gray-300 leading-relaxed">
+                    We stand at the edge of perception, questioning the axioms of a finite world. Our mission is to dismantle the self-imposed boundaries of thought, to explore the vast, uncharted landscapes of what's possible. We believe that by forging new tools of perspective, we can architect a new age of understanding. This is not just an inquiry; it is a renaissance of reality itself.
+                </p>
+            </div>
+        </section>
+
+        <section class="content-section bg-black bg-opacity-50">
+            <div class="text-center w-full max-w-4xl reveal">
+                <h2 class="text-4xl md:text-6xl font-black uppercase tracking-wider mb-8">With a Hammer to Reality</h2>
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed">
+                    The physicist's role is not merely to observe, but to shatter illusions. We approach the cosmos not with passive reverence, but with a hammer—to strike at the foundations of our assumptions, to test the integrity of our most cherished theories, and to listen for the true resonance of the universe in the ensuing chaos. Our pursuit is a rigorous, relentless interrogation of reality, for only by attempting to break it can we truly understand how it holds together.
+                </p>
+            </div>
+        </section>
+
+        <section id="assembly-section" class="content-section bg-black bg-opacity-50">
+            <div class="text-center max-w-4xl reveal">
+                <h2 class="text-4xl md:text-6xl font-black uppercase tracking-wider mb-16">The Assembly</h2>
+                <div class="flex flex-col md:flex-row gap-8 md:gap-16 justify-center">
+                    <a href="#" class="name-box">TANUSH</a>
+                    <a href="#" class="name-box">SUBRABHARATHI</a>
+                </div>
+                <!-- MOVED: Gemini API Feature -->
+                <div class="mt-16 w-full">
+                    <button id="gemini-button" class="gemini-button">✨ Generate New Perspective</button>
+                    <p id="gemini-output" class="text-lg md:text-xl text-gray-300 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="text-center p-8 bg-black bg-opacity-80">
+        <p class="text-gray-500">&copy; 2025 开形社. All Realities Reserved.</p>
+    </footer>
+
+    <script>
+        // --- Interactive Time-Control Warp Animation ---
+        let speedMultiplier = 1.0;
+        const NORMAL_SPEED = 1.0;
+        const REVERSE_SPEED = -3.0;
+        const SLOW_SPEED = 0.1;
+        const LERP_FACTOR = 0.08;
+
+        function setupWarp(canvasId, baseSpeed, color, starCount) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            let width, height, stars = [];
+
+            function init() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                canvas.width = width;
+                canvas.height = height;
+                stars = [];
+                for (let i = 0; i < starCount; i++) {
+                    stars.push({ x: Math.random() * width - width / 2, y: Math.random() * height - height / 2, z: Math.random() * width, pz: 0 });
+                }
+            }
+
+            function animate() {
+                speedMultiplier += (NORMAL_SPEED - speedMultiplier) * LERP_FACTOR;
+                const currentSpeed = baseSpeed * speedMultiplier;
+                ctx.clearRect(0, 0, width, height);
+                ctx.save();
+                ctx.translate(width / 2, height / 2);
+                for (let star of stars) {
+                    star.z -= currentSpeed;
+                    if (star.z < 1 || star.z > width * 1.5) {
+                        star.z = width;
+                        star.x = Math.random() * width - width / 2;
+                        star.y = Math.random() * height - height / 2;
+                        star.pz = star.z;
+                    }
+                    const sx = (star.x / star.z) * width;
+                    const sy = (star.y / star.z) * height;
+                    const r = Math.max(0.1, (1 - star.z / width) * 3);
+                    const psx = (star.x / star.pz) * width;
+                    const psy = (star.y / star.pz) * height;
+                    ctx.beginPath();
+                    ctx.moveTo(psx, psy);
+                    ctx.lineTo(sx, sy);
+                    ctx.lineWidth = r;
+                    ctx.strokeStyle = color;
+                    ctx.stroke();
+                    star.pz = star.z;
+                }
+                ctx.restore();
+                requestAnimationFrame(animate);
+            }
+            window.addEventListener('resize', init);
+            init();
+            animate();
+        }
+
+        setupWarp('warp-canvas-medium', 4, 'hsl(200, 100%, 60%)', 800);
+        setupWarp('warp-canvas-slow', 2, 'hsl(280, 100%, 50%)', 600);
+
+        // --- Scroll Interaction Logic ---
+        function handleScrollInteraction(event) {
+            if (event.deltaY > 0) { speedMultiplier = REVERSE_SPEED; } 
+            else { speedMultiplier = SLOW_SPEED; }
+        }
+        window.addEventListener('wheel', handleScrollInteraction);
+        let lastTouchY = 0;
+        window.addEventListener('touchstart', (e) => { lastTouchY = e.touches[0].clientY; });
+        window.addEventListener('touchmove', (e) => {
+            const currentY = e.touches[0].clientY;
+            const deltaY = currentY - lastTouchY;
+            handleScrollInteraction({ deltaY: -deltaY });
+            lastTouchY = currentY;
+        });
+
+        // --- Title Fade & Content Visibility Logic ---
+        const emblemContainer = document.getElementById('emblem-container');
+        function handleFadeOnScroll() {
+            const scrollY = window.scrollY;
+            const fadeDistance = 300;
+            const opacity = Math.max(0, 1 - (scrollY / fadeDistance));
+            emblemContainer.style.opacity = opacity;
+        }
+        window.addEventListener('scroll', handleFadeOnScroll);
+
+        const contentObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) { entry.target.classList.add('visible'); }
+            });
+        }, { threshold: 0.2 });
+        const revealElements = document.querySelectorAll('.reveal');
+        revealElements.forEach(el => contentObserver.observe(el));
+
+        // --- Gravitational Lensing and Equation Field Logic ---
+        const equationField = document.getElementById('equation-field');
+        const gravityWell = document.getElementById('gravity-well');
+        const assemblySection = document.getElementById('assembly-section');
+
+        function populateEquations() {
+            const equations = [
+                'Rμν - ½Rgμν = 8πG/c⁴ Tμν', 'iħ∂ψ/∂t = Ĥψ', '𝓛 = ψ̄(iγ^μD_μ - m)ψ - ¼F_μνF^μν',
+                'δS = 0', 'S = ∫ L dt', 'H = T + V', 'F = ma', 'E = mc²', '∮ B⋅dA = 0',
+                '∇⋅E = ρ/ε₀', '∇×E = -∂B/∂t', '∇⋅B = 0', '∇×B = μ₀(J + ε₀∂E/∂t)', 'ds² = gμνdxμdxν',
+                '∂μF^μν = J^ν', '□A^μ = μ₀J^μ', '(-ħ²/2m)∇²ψ + Vψ = iħ∂ψ/∂t'
+            ];
+            const fieldWidth = window.innerWidth;
+            const fieldHeight = window.innerHeight * 3;
+            
+            for (let i = 0; i < 75; i++) {
+                const p = document.createElement('div');
+                p.className = 'equation-particle';
+                p.textContent = equations[i % equations.length];
+                p.style.top = `${Math.random() * fieldHeight}px`;
+                p.style.left = `${Math.random() * fieldWidth}px`;
+                p.style.animationDuration = `${Math.random() * 60 + 20}s`;
+                equationField.appendChild(p);
+            }
+        }
+
+        function handleLensing(e) {
+            const { clientX: x, clientY: y } = e;
+            equationField.style.webkitMaskImage = `radial-gradient(circle at ${x}px ${y}px, black 5%, transparent 20%)`;
+            equationField.style.maskImage = `radial-gradient(circle at ${x}px ${y}px, black 5%, transparent 20%)`;
+            gravityWell.style.transform = `translate(${x - 100}px, ${y - 100}px)`;
+        }
+
+        window.addEventListener('mousemove', handleLensing);
+        
+        populateEquations();
+
+        const lensingObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    gravityWell.classList.add('lensing-hidden');
+                    equationField.classList.add('lensing-hidden');
+                    document.body.classList.add('default-cursor');
+                } else {
+                    gravityWell.classList.remove('lensing-hidden');
+                    equationField.classList.remove('lensing-hidden');
+                    document.body.classList.remove('default-cursor');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        lensingObserver.observe(assemblySection);
+
+        // --- Gemini API Integration ---
+        const geminiButton = document.getElementById('gemini-button');
+        const geminiOutput = document.getElementById('gemini-output');
+
+        geminiButton.addEventListener('click', async () => {
+            geminiButton.disabled = true;
+            geminiOutput.textContent = 'Generating new perspective...';
+            
+            const prompt = "Generate a short, profound, and slightly aggressive philosophical paragraph in the style of a theoretical physicist about the concept of 'approaching reality with a hammer to see how it holds together'. The tone should be serious, ambitious, and poetic. Do not use the word 'infinity'.";
+
+            try {
+                let chatHistory = [{ role: "user", parts: [{ text: prompt }] }];
+                const payload = { contents: chatHistory };
+                const apiKey = ""; // API key will be provided by the environment
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                
+                let response;
+                let retries = 3;
+                let delay = 1000;
+                while (retries > 0) {
+                    response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) break;
+                    retries--;
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    delay *= 2;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`API request failed with status ${response.status}`);
+                }
+
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates.length > 0 &&
+                    result.candidates[0].content && result.candidates[0].content.parts &&
+                    result.candidates[0].content.parts.length > 0) {
+                    const text = result.candidates[0].content.parts[0].text;
+                    geminiOutput.textContent = text;
+                } else {
+                    throw new Error("Invalid response structure from API.");
+                }
+
+            } catch (error) {
+                geminiOutput.textContent = 'Failed to generate a new perspective. Please try again.';
+                console.error('Gemini API Error:', error);
+            } finally {
+                geminiButton.disabled = false;
+            }
+        });
+
+    </script>
+</body>
+</html>
+
